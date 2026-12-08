@@ -12,7 +12,7 @@ The example provides a graphical interface for configuring scan parameters, acqu
 
 ## Application screenshot
 
-![Elmins SDK — Python integration example](examples/python/docs/images/python-sdk-example.png)
+![Elmins SDK — Python integration example](docs/images/python-sdk-example.png)
 
 ## Features
 
@@ -158,7 +158,7 @@ This example uses the ordinary measurement registration workflow. It does not us
 
 ## Скриншот программы
 
-![Elmins SDK — пример интеграции на Python](examples/python/docs/images/python-sdk-example.png)
+![Elmins SDK — пример интеграции на Python](docs/images/python-sdk-example.png)
 
 ## Возможности
 
