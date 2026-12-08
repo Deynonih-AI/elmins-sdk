@@ -1,0 +1,13 @@
+AD9826=1
+; 0072 = 0048
+AD9826FirstWord=200
+;4320 = $10E0; 
+AD9826SecondWord=4320
+
+KRed2000=1
+KGreen2000=1
+KBlue2000=1
+OffsetRed2000=100
+OffsetGreen2000=100
+OffsetBlue2000=0
+

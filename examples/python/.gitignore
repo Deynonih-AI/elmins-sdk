@@ -1,0 +1,51 @@
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Packaging and build output
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+
+# Test and coverage output
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Type-checker and linter caches
+.mypy_cache/
+.pyright/
+.ruff_cache/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+~$*
+
+# IDE/editor settings
+.vscode/
+.idea/
+*.suo
+*.user
+*.code-workspace
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Vendor DLL is distributed separately; keep the folder placeholder
+dll/*.dll
+dll/*.DLL
+!dll/.gitkeep
