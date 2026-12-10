@@ -126,21 +126,43 @@ void SignalScopeWidget::paintEvent(QPaintEvent*) {
     }
 }
 
-
 HistogramWidget::HistogramWidget(QWidget* parent) : QWidget(parent) {
     setMinimumHeight(160);
     m_bins.fill(0, 32);
 }
 
-void HistogramWidget::setData(const QVector<uint32_t>& data, uint32_t maxAdc) {
+void HistogramWidget::setData(const QVector<uint32_t>& data) {
     m_bins.fill(0, 32);
     m_maxCount = 1;
-    uint32_t top = qMax<uint32_t>(1, maxAdc);
+    m_hasData = !data.isEmpty();
 
+    if (!m_hasData) {
+        update();
+        return;
+    }
+
+    // 1. Автомасштаб по оси X: находим реальный [minVal, maxVal] текущего кадра
+    m_minVal = data.first();
+    m_maxVal = data.first();
     for (uint32_t v : data) {
-        int bin = qBound(0, int((uint64_t(v) * 31) / top), 31);
-        m_bins[bin]++;
-        if (m_bins[bin] > m_maxCount) m_maxCount = m_bins[bin];
+        if (v < m_minVal) m_minVal = v;
+        if (v > m_maxVal) m_maxVal = v;
+    }
+
+    uint32_t span = m_maxVal - m_minVal;
+    if (span == 0) {
+        // Все пиксели имеют одинаковое значение — помещаем всё в центральный бин
+        m_bins[16] = data.size();
+        m_maxCount = data.size();
+    } else {
+        // 2. Распределяем значения по 32 бинам и находим m_maxCount для автомасштаба по оси Y
+        for (uint32_t v : data) {
+            int bin = qBound(0, int((uint64_t(v - m_minVal) * 31) / span), 31);
+            m_bins[bin]++;
+            if (m_bins[bin] > m_maxCount) {
+                m_maxCount = m_bins[bin];
+            }
+        }
     }
     update();
 }
@@ -154,18 +176,41 @@ void HistogramWidget::paintEvent(QPaintEvent*) {
     p.drawRoundedRect(rect().adjusted(0, 0, -1, -1), 8, 8);
 
     p.setPen(QColor("#94A3B8"));
-    p.drawText(12, 20, "INTENSITY HISTOGRAM (32 BIN)");
+    p.drawText(12, 20, "INTENSITY HISTOGRAM (AUTO X/Y)");
 
-    QRect area = rect().adjusted(12, 30, -12, -12);
+    if (!m_hasData) return;
+
+    // Отображаем пиковое количество отсчётов (масштаб Y) в правом верхнем углу
+    p.setPen(QColor("#F59E0B"));
+    p.drawText(rect().adjusted(12, 6, -12, -6), Qt::AlignTop | Qt::AlignRight,
+               QString("PEAK: %1 px").arg(m_maxCount));
+
+    // Область построения столбцов (оставляем место снизу под подписи оси X)
+    QRect area = rect().adjusted(12, 30, -12, -24);
     double barW = double(area.width()) / m_bins.size();
 
     for (int i = 0; i < m_bins.size(); ++i) {
+        if (m_bins[i] <= 0) continue;
         double h = (double(m_bins[i]) / m_maxCount) * area.height();
         QRectF bar(area.left() + i * barW + 1, area.bottom() - h, qMax(1.0, barW - 2), h);
         QColor color = (m_bins[i] == m_maxCount) ? QColor("#F59E0B") : QColor("#0EA5E9");
         p.fillRect(bar, color);
     }
+
+    // Подписи границ оси X (Min, Mid, Max текущего кадра)
+    p.setPen(QColor("#64748B"));
+    p.drawText(area.left(), rect().bottom() - 7, QString::number(m_minVal));
+
+    uint32_t midVal = m_minVal + (m_maxVal - m_minVal) / 2;
+    QString midStr = QString::number(midVal);
+    int midW = p.fontMetrics().horizontalAdvance(midStr);
+    p.drawText(area.center().x() - midW / 2, rect().bottom() - 7, midStr);
+
+    QString maxStr = QString::number(m_maxVal);
+    int maxW = p.fontMetrics().horizontalAdvance(maxStr);
+    p.drawText(area.right() - maxW, rect().bottom() - 7, maxStr);
 }
+
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     setupUi();
@@ -533,7 +578,7 @@ void MainWindow::onFrameReceived(const QVector<uint32_t>& data, int width, int h
                       ? ((1u << m_currentParams.dwDigitCapacity) - 1) : 65535;
 
     m_scope->setData(profile, maxAdc, readouts);
-    m_histogram->setData(data, maxAdc);
+    m_histogram->setData(data);
 
     uint32_t minV = data.first(), maxV = data.first();
     double sum = 0.0;

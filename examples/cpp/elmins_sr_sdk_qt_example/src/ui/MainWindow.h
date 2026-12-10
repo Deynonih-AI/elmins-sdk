@@ -30,13 +30,17 @@ class HistogramWidget : public QWidget {
     Q_OBJECT
 public:
     explicit HistogramWidget(QWidget* parent = nullptr);
-    void setData(const QVector<uint32_t>& data, uint32_t maxAdc);
+    void setData(const QVector<uint32_t>& data);
 protected:
     void paintEvent(QPaintEvent*) override;
 private:
     QVector<int> m_bins;
     int m_maxCount = 1;
+    uint32_t m_minVal = 0;
+    uint32_t m_maxVal = 0;
+    bool m_hasData = false;
 };
+
 
 class MainWindow : public QMainWindow {
     Q_OBJECT

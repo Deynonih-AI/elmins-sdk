@@ -1,0 +1,13 @@
+build/
+bin/
+.vscode/
+*.pro.user
+*.pro.user.*
+CMakeLists.txt.user
+*.o
+*.obj
+*.log
+*.tmp
+*.bak
+*.ps1
+build-*/
