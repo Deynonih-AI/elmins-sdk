@@ -15,19 +15,22 @@
 #include <QMouseEvent>
 #include <cmath>
 
+// В начале src/ui/MainWindow.cpp:
+
 SignalScopeWidget::SignalScopeWidget(QWidget* parent) : QWidget(parent) {
     setMinimumHeight(260);
     setMouseTracking(true);
 }
 
-void SignalScopeWidget::setData(const QVector<uint32_t>& data, uint32_t maxAdc) {
-    m_data = data;
-    m_maxAdc = qMax<uint32_t>(1, maxAdc);
+void SignalScopeWidget::mouseMoveEvent(QMouseEvent* e) {
+    m_cursor = e->pos();
     update();
 }
 
-void SignalScopeWidget::mouseMoveEvent(QMouseEvent* e) {
-    m_cursor = e->pos();
+void SignalScopeWidget::setData(const QVector<uint32_t>& data, uint32_t maxAdc, int readouts) {
+    m_data = data;
+    m_maxAdc = qMax<uint32_t>(1, maxAdc);
+    m_readouts = qMax(1, readouts);
     update();
 }
 
@@ -41,6 +44,7 @@ void SignalScopeWidget::paintEvent(QPaintEvent*) {
 
     const QRect plot = rect().adjusted(52, 20, -20, -28);
 
+    // Горизонтальная сетка АЦП
     p.setPen(QPen(QColor("#1E293B"), 1, Qt::DashLine));
     for (int i = 0; i <= 4; ++i) {
         int y = plot.top() + (plot.height() * i) / 4;
@@ -57,14 +61,35 @@ void SignalScopeWidget::paintEvent(QPaintEvent*) {
         return;
     }
 
+    // Вертикальные разделители между Readouts (R1, R2, ...)
+    if (m_readouts > 1) {
+        for (int r = 0; r < m_readouts; ++r) {
+            int xStart = plot.left() + (plot.width() * r) / m_readouts;
+            if (r > 0) {
+                p.setPen(QPen(QColor("#334155"), 1, Qt::DashLine));
+                p.drawLine(xStart, plot.top(), xStart, plot.bottom());
+            }
+            p.setPen(QColor("#38BDF8"));
+            p.drawText(xStart + 6, plot.bottom() + 18, QString("R%1").arg(r + 1));
+        }
+    }
+
+    // Оптимизированная отрисовка кривой (прореживание до ширины экрана при большом числе точек)
     QPainterPath path;
     int count = m_data.size();
-    for (int i = 0; i < count; ++i) {
+    int step = qMax(1, count / qMax(1, plot.width() * 2));
+
+    bool first = true;
+    for (int i = 0; i < count; i += step) {
         double x = plot.left() + (double(i) / (count - 1)) * plot.width();
         double normY = qBound(0.0, double(m_data[i]) / m_maxAdc, 1.0);
         double y = plot.bottom() - normY * plot.height();
-        if (i == 0) path.moveTo(x, y);
-        else path.lineTo(x, y);
+        if (first) {
+            path.moveTo(x, y);
+            first = false;
+        } else {
+            path.lineTo(x, y);
+        }
     }
 
     QPainterPath fillPath = path;
@@ -77,18 +102,30 @@ void SignalScopeWidget::paintEvent(QPaintEvent*) {
     grad.setColorAt(1.0, QColor(6, 182, 212, 0));
     p.fillPath(fillPath, grad);
 
-    p.setPen(QPen(QColor("#06B6D4"), 1.8));
+    p.setPen(QPen(QColor("#06B6D4"), 1.6));
     p.drawPath(path);
 
+    // Перекрестие курсора с отображением Readout и локального пикселя
     if (plot.contains(m_cursor)) {
         p.setPen(QPen(QColor("#F59E0B"), 1, Qt::DotLine));
         p.drawLine(m_cursor.x(), plot.top(), m_cursor.x(), plot.bottom());
         int idx = qBound(0, int(((m_cursor.x() - plot.left()) / double(plot.width())) * (count - 1)), count - 1);
+
+        QString info;
+        if (m_readouts > 1) {
+            int singleLen = qMax(1, count / m_readouts);
+            int rIdx = qMin(m_readouts, (idx / singleLen) + 1);
+            int localPx = idx % singleLen;
+            info = QString("R%1 | PX: %2 (total %3)   ADC: %4")
+                       .arg(rIdx).arg(localPx).arg(idx).arg(m_data[idx]);
+        } else {
+            info = QString("PX: %1   ADC: %2").arg(idx).arg(m_data[idx]);
+        }
         p.setPen(QColor("#F8FAFC"));
-        p.drawText(plot.left() + 8, plot.top() + 16,
-                   QString("PX: %1   ADC: %2").arg(idx).arg(m_data[idx]));
+        p.drawText(plot.left() + 8, plot.top() + 16, info);
     }
 }
+
 
 HistogramWidget::HistogramWidget(QWidget* parent) : QWidget(parent) {
     setMinimumHeight(160);
@@ -473,13 +510,31 @@ void MainWindow::onStartStopClicked() {
         m_btnStartStop->style()->polish(m_btnStartStop);
     }
 }
-void MainWindow::onFrameReceived(const QVector<uint32_t>& data, int width, int) {
+
+void MainWindow::onFrameReceived(const QVector<uint32_t>& data, int width, int height) {
     if (data.isEmpty()) return;
-    QVector<uint32_t> profile = data.mid(0, qMin(width, data.size()));
+
+    int safeW = qMax(1, width);
+    int safeH = qMax(1, height);
+    int frameSize = safeW * safeH;
+    int readouts = qMax(1, data.size() / frameSize);
+
+    // Для линейки (height <= 1) выводим весь буфер (width * readouts) подряд
+    QVector<uint32_t> profile;
+    if (safeH <= 1) {
+        profile = data;
+    } else {
+        for (int r = 0; r < readouts; ++r) {
+            profile += data.mid(r * frameSize, safeW);
+        }
+    }
+
     uint32_t maxAdc = (m_currentParams.dwDigitCapacity > 0 && m_currentParams.dwDigitCapacity < 31)
-            ? ((1u << m_currentParams.dwDigitCapacity) - 1) : 65535;
-    m_scope->setData(profile, maxAdc);
+                      ? ((1u << m_currentParams.dwDigitCapacity) - 1) : 65535;
+
+    m_scope->setData(profile, maxAdc, readouts);
     m_histogram->setData(data, maxAdc);
+
     uint32_t minV = data.first(), maxV = data.first();
     double sum = 0.0;
     for (uint32_t v : data) {
@@ -494,8 +549,10 @@ void MainWindow::onFrameReceived(const QVector<uint32_t>& data, int width, int) 
         sqDiff += d * d;
     }
     double rms = std::sqrt(sqDiff / data.size());
+
     m_valMin->setText(QString::number(minV));
     m_valMax->setText(QString::number(maxV));
     m_valMean->setText(QString::number(mean, 'f', 1));
     m_valRms->setText(QString::number(rms, 'f', 2));
 }
+

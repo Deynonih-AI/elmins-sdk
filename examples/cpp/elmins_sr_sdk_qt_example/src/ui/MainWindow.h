@@ -14,15 +14,17 @@ class SignalScopeWidget : public QWidget {
     Q_OBJECT
 public:
     explicit SignalScopeWidget(QWidget* parent = nullptr);
-    void setData(const QVector<uint32_t>& data, uint32_t maxAdc);
+    void setData(const QVector<uint32_t>& data, uint32_t maxAdc, int readouts = 1);
 protected:
     void paintEvent(QPaintEvent*) override;
     void mouseMoveEvent(QMouseEvent* e) override;
 private:
     QVector<uint32_t> m_data;
     uint32_t m_maxAdc = 65535;
+    int m_readouts = 1;
     QPoint m_cursor{-1, -1};
 };
+
 
 class HistogramWidget : public QWidget {
     Q_OBJECT
