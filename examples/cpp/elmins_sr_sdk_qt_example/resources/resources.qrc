@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>styles/dark_telemetry.qss</file>
+        <file>icons/app_icon.svg</file>
+    </qresource>
+</RCC>

@@ -1,0 +1,85 @@
+QMainWindow, QWidget {
+    background-color: #0B0F19;
+    color: #E2E8F0;
+    font-family: "Segoe UI", "Inter", sans-serif;
+    font-size: 12px;
+}
+#HeaderPanel, QGroupBox, #StatCard {
+    background-color: #111827;
+    border: 1px solid #1F2937;
+    border-radius: 8px;
+}
+QTabWidget::pane {
+    background-color: #111827;
+    border: 1px solid #1F2937;
+    border-radius: 8px;
+    top: -1px;
+}
+QTabBar::tab {
+    background-color: #0F172A;
+    color: #94A3B8;
+    border: 1px solid #1F2937;
+    padding: 7px 14px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    font-weight: bold;
+}
+QTabBar::tab:selected {
+    background-color: #111827;
+    color: #38BDF8;
+    border-bottom-color: #111827;
+}
+QTabBar::tab:disabled {
+    color: #334155;
+    background-color: #090D16;
+}
+QComboBox, QSpinBox, QDoubleSpinBox {
+    background-color: #0F172A;
+    border: 1px solid #334155;
+    border-radius: 4px;
+    padding: 4px 8px;
+    color: #F8FAFC;
+    font-family: "Consolas", "JetBrains Mono", monospace;
+}
+QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {
+    border: 1px solid #06B6D4;
+}
+QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled, QCheckBox:disabled {
+    background-color: #090D16;
+    border: 1px solid #1E293B;
+    color: #475569;
+}
+QTableWidget {
+    background-color: #0F172A;
+    border: 1px solid #1E293B;
+    gridline-color: #1E293B;
+    color: #F8FAFC;
+    font-family: "Consolas", "JetBrains Mono", monospace;
+}
+QHeaderView::section {
+    background-color: #1E293B;
+    color: #94A3B8;
+    padding: 4px;
+    border: none;
+    font-weight: bold;
+}
+QPushButton {
+    background-color: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-weight: bold;
+}
+QPushButton:hover { background-color: #334155; }
+QPushButton:disabled {
+    background-color: #0F172A;
+    border: 1px solid #1E293B;
+    color: #475569;
+}
+#BtnApply { border-color: #0284C7; color: #38BDF8; }
+#BtnStart { background-color: #059669; border: none; color: #FFFFFF; font-size: 14px; }
+#BtnStart:hover { background-color: #10B981; }
+#BtnStop  { background-color: #DC2626; border: none; color: #FFFFFF; font-size: 14px; }
+#BtnStop:hover  { background-color: #EF4444; }
+#StatTitle { color: #94A3B8; font-size: 11px; font-weight: bold; }
+#StatValue { color: #F8FAFC; font-size: 22px; font-weight: bold; font-family: "Consolas", "JetBrains Mono", monospace; }
