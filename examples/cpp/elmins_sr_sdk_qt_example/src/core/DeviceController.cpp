@@ -39,41 +39,48 @@ bool DeviceController::loadAndInitLibrary(const QString& libBaseName) {
     pCCD_AddStrip            = reinterpret_cast<FnCCD_AddStrip>(m_lib.resolve("CCD_AddStrip"));
     pCCD_DeleteStrip         = reinterpret_cast<FnCCD_DeleteStrip>(m_lib.resolve("CCD_DeleteStrip"));
 
-    if (!pCCD_Init || !pCCD_HitTest || !pCCD_GetExtendParameters || !pCCD_StartMeasuring) {
+    if (!pCCD_Init || !pCCD_GetExtendParameters || !pCCD_StartMeasuring) {
         emit statusChanged("Missing required SDK entry points", true);
         return false;
     }
 
-    int32_t dummyId = 0;
-    if (!pCCD_Init(nullptr, nullptr, &dummyId)) {
+    // CCD_Init searches for all connected cameras and writes their count into m_deviceCount
+    m_deviceCount = 0;
+    if (!pCCD_Init(nullptr, nullptr, &m_deviceCount)) {
         emit statusChanged("CCD_Init returned FALSE", true);
         return false;
     }
 
-    emit statusChanged("Driver initialized (CCD_Init OK)");
+    emit statusChanged(QString("Driver initialized (CCD_Init OK, devices found: %1)").arg(m_deviceCount));
     return true;
 }
 
 QVector<DeviceInfo> DeviceController::scanConnectedDevices() {
     QVector<DeviceInfo> devices;
-    if (!pCCD_HitTest) return devices;
+    if (!pCCD_Init) return devices;
 
-    for (int32_t id = 0; id < NCAMMAX; ++id) {
-        if (pCCD_HitTest(id)) {
-            DeviceInfo info;
-            info.id = id;
-            info.serial     = pCCD_GetSerialNumber ? QString::fromLatin1(pCCD_GetSerialNumber(id)) : "N/A";
-            info.sensorName = pCCD_GetSensorName   ? QString::fromLatin1(pCCD_GetSensorName(id))   : "Unknown";
-            devices.append(info);
+    // Re-run CCD_Init if Refresh was clicked while idle to update m_deviceCount
+    if (!m_isRunning) {
+        int32_t count = 0;
+        if (pCCD_Init(nullptr, nullptr, &count)) {
+            m_deviceCount = count;
         }
+    }
+
+    for (int32_t id = 0; id < m_deviceCount; ++id) {
+        DeviceInfo info;
+        info.id         = id;
+        info.serial     = pCCD_GetSerialNumber ? QString::fromLatin1(pCCD_GetSerialNumber(id)) : "N/A";
+        info.sensorName = pCCD_GetSensorName   ? QString::fromLatin1(pCCD_GetSensorName(id))   : "Unknown";
+        devices.append(info);
     }
     return devices;
 }
 
 bool DeviceController::selectDevice(int32_t id, TCCDUSBExtendParams& outParams) {
     if (m_isRunning) stopAcquisition();
-    if (!pCCD_HitTest || !pCCD_HitTest(id)) {
-        emit statusChanged(QString("Device ID=%1 unavailable").arg(id), true);
+    if (id < 0 || id >= m_deviceCount) {
+        emit statusChanged(QString("Device ID=%1 out of range (found: %2)").arg(id).arg(m_deviceCount), true);
         return false;
     }
 

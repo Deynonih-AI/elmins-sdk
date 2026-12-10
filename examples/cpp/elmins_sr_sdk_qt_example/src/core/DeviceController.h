@@ -26,6 +26,7 @@ public:
     void stopAcquisition();
 
     int32_t currentDeviceId() const { return m_currentId; }
+    int32_t deviceCount() const { return m_deviceCount; }
     bool isRunning() const { return m_isRunning; }
 
 signals:
@@ -38,6 +39,7 @@ private slots:
 private:
     QLibrary m_lib;
     QTimer   m_pollTimer;
+    int32_t  m_deviceCount = 0;
     int32_t  m_currentId = -1;
     bool     m_isRunning = false;
 

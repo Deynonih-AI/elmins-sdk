@@ -9,4 +9,5 @@ CMakeLists.txt.user
 *.log
 *.tmp
 *.bak
+*.ps1
 build-*/
