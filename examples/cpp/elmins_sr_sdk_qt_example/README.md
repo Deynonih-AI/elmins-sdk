@@ -2,7 +2,7 @@
 
 **[English](#english) | [Русский](#русский)**
 
-![Elmins SR SDK Telemetry Command Center](docs/screenshot.png)
+![Elmins SR SDK Telemetry Command Center](doc/screenshot.png)
 
 ---
 
