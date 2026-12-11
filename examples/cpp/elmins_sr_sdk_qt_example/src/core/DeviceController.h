@@ -24,6 +24,7 @@ public:
     bool applyStrips(const QVector<CcdRect>& strips, TCCDUSBExtendParams& outUpdatedParams);
     bool startAcquisition();
     void stopAcquisition();
+    bool resetCamera();
 
     int32_t currentDeviceId() const { return m_currentId; }
     int32_t deviceCount() const { return m_deviceCount; }

@@ -1,85 +1,368 @@
 QMainWindow, QWidget {
-    background-color: #0B0F19;
+    background-color: #090D16;
     color: #E2E8F0;
     font-family: "Segoe UI", "Inter", sans-serif;
     font-size: 12px;
 }
-#HeaderPanel, QGroupBox, #StatCard {
-    background-color: #111827;
-    border: 1px solid #1F2937;
+
+QToolTip {
+    background-color: #0F172A;
+    color: #F8FAFC;
+    border: 1px solid #0284C7;
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-size: 11px;
+}
+
+/* Верхняя панель управления */
+#HeaderPanel {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #131C2E, stop:0.5 #0F172A, stop:1 #131C2E);
+    border: 1px solid #233047;
+    border-radius: 10px;
+}
+
+/* Карточки статистики с цветными акцентами */
+#StatCardMin {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #172744, stop:0.45 #11192B, stop:1 #0B101D);
+    border: 1px solid #1E3A5F;
+    border-top: 3px solid #3B82F6;
     border-radius: 8px;
 }
+#StatCardMax {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #2B2118, stop:0.45 #151826, stop:1 #0B101D);
+    border: 1px solid #45321E;
+    border-top: 3px solid #F59E0B;
+    border-radius: 8px;
+}
+#StatCardMean {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #112C3B, stop:0.45 #101929, stop:1 #0B101D);
+    border: 1px solid #164E63;
+    border-top: 3px solid #06B6D4;
+    border-radius: 8px;
+}
+#StatCardRms {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #231B3D, stop:0.45 #131729, stop:1 #0B101D);
+    border: 1px solid #3B2864;
+    border-top: 3px solid #8B5CF6;
+    border-radius: 8px;
+}
+
+#StatTitle {
+    color: #94A3B8;
+    font-size: 11px;
+    font-weight: bold;
+    background: transparent;
+}
+#StatValue {
+    color: #F8FAFC;
+    font-size: 22px;
+    font-weight: bold;
+    font-family: "Consolas", "JetBrains Mono", monospace;
+    background: transparent;
+}
+
+/* Левая панель с вкладками */
 QTabWidget::pane {
-    background-color: #111827;
-    border: 1px solid #1F2937;
+    background-color: #0E1525;
+    border: 1px solid #1E3A5F;
     border-radius: 8px;
     top: -1px;
 }
+
+#ParamsTab {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #14243E, stop:0.35 #0F172A, stop:1 #0B101D);
+    border-top: 3px solid #06B6D4;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+#StripsTab {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #20193B, stop:0.35 #0F172A, stop:1 #0B101D);
+    border-top: 3px solid #8B5CF6;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
 QTabBar::tab {
-    background-color: #0F172A;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #111827, stop:1 #0A0F1C);
     color: #94A3B8;
-    border: 1px solid #1F2937;
-    padding: 7px 14px;
+    border: 1px solid #1E293B;
+    padding: 7px 10px;
+    min-width: 120px;
+    margin-right: 3px;
     border-top-left-radius: 6px;
     border-top-right-radius: 6px;
     font-weight: bold;
 }
+QTabBar::tab:hover:!selected:!disabled {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #1A263D, stop:1 #111827);
+    color: #E2E8F0;
+}
 QTabBar::tab:selected {
-    background-color: #111827;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #1B3052, stop:1 #14243E);
     color: #38BDF8;
-    border-bottom-color: #111827;
+    border-color: #1E3A5F;
+    border-bottom-color: #14243E;
 }
 QTabBar::tab:disabled {
     color: #334155;
-    background-color: #090D16;
+    background: #080C14;
+    border-color: #131B2B;
 }
+
+QFormLayout QLabel, #ParamsTab QLabel, #StripsTab QLabel {
+    background: transparent;
+    color: #CBD5E1;
+}
+
+/* Базовый градиент для всех полей ввода и выпадающих списков */
 QComboBox, QSpinBox, QDoubleSpinBox {
-    background-color: #0F172A;
-    border: 1px solid #334155;
-    border-radius: 4px;
-    padding: 4px 8px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #182640, stop:0.5 #101A2E, stop:1 #0A101D);
+    border: 1px solid #2D4263;
+    border-radius: 6px;
+    padding: 5px 10px;
     color: #F8FAFC;
+    font-weight: bold;
+    font-family: "Consolas", "JetBrains Mono", monospace;
+    selection-background-color: #0284C7;
+}
+
+QComboBox:hover:!disabled, QSpinBox:hover:!disabled, QDoubleSpinBox:hover:!disabled {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #1E3152, stop:0.5 #14223B, stop:1 #0D1626);
+    border: 1px solid #38BDF8;
+}
+
+QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #19324D, stop:1 #0D1B2E);
+    border: 1px solid #22D3EE;
+    color: #FFFFFF;
+}
+
+/* Индивидуальный акцент для Exposure (янтарный) */
+#InputExposure {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #2B2118, stop:0.6 #182236, stop:1 #101A2E);
+    border: 1px solid #B45309;
+    border-left: 3px solid #F59E0B;
+    color: #FDE68A;
+}
+#InputExposure:hover:!disabled, #InputExposure:focus {
+    border: 1px solid #F59E0B;
+    border-left: 3px solid #FBBF24;
+}
+
+/* Индивидуальный акцент для Readouts (бирюзовый) */
+#InputAccent {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #0E2B3D, stop:0.6 #152238, stop:1 #101A2E);
+    border: 1px solid #0369A1;
+    border-left: 3px solid #06B6D4;
+    color: #BAE6FD;
+}
+#InputAccent:hover:!disabled, #InputAccent:focus {
+    border: 1px solid #22D3EE;
+    border-left: 3px solid #38BDF8;
+}
+
+/* Неактивные (заблокированные по dwProperty) контролы */
+QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {
+    background: #080C14;
+    border: 1px solid #141D2E;
+    border-left: 1px solid #141D2E;
+    color: #3E4C63;
+}
+
+/* Кнопки-стрелки внутри SpinBox и ComboBox */
+QSpinBox::up-button, QDoubleSpinBox::up-button,
+QSpinBox::down-button, QDoubleSpinBox::down-button,
+QComboBox::drop-down {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #243757, stop:1 #152238);
+    border-left: 1px solid #2D4263;
+    width: 20px;
+}
+QSpinBox::up-button, QDoubleSpinBox::up-button {
+    border-top-right-radius: 5px;
+    border-bottom: 1px solid #1E293B;
+}
+QSpinBox::down-button, QDoubleSpinBox::down-button {
+    border-bottom-right-radius: 5px;
+}
+QComboBox::drop-down {
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+}
+QSpinBox::up-button:hover:!disabled, QDoubleSpinBox::up-button:hover:!disabled,
+QSpinBox::down-button:hover:!disabled, QDoubleSpinBox::down-button:hover:!disabled,
+QComboBox::drop-down:hover:!disabled {
+    background: #0284C7;
+}
+QSpinBox::up-button:disabled, QDoubleSpinBox::up-button:disabled,
+QSpinBox::down-button:disabled, QDoubleSpinBox::down-button:disabled,
+
+
+/* Сами иконки стрелок */
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
+    image: url(:/icons/arrow_up.svg);
+    width: 10px;
+    height: 10px;
+}
+
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow, QComboBox::down-arrow {
+    image: url(:/icons/arrow_down.svg);
+    width: 10px;
+    height: 10px;
+}
+
+QSpinBox::up-arrow:disabled, QDoubleSpinBox::up-arrow:disabled,
+QSpinBox::down-arrow:disabled, QDoubleSpinBox::down-arrow:disabled,
+QComboBox::down-arrow:disabled {
+    image: url(:/icons/arrow_down_disabled.svg);
+}
+
+QComboBox::drop-down:disabled {
+    background: #0A0F1A;
+    border-left: 1px solid #141D2E;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #0F172A;
+    border: 1px solid #0284C7;
+    selection-background-color: #0284C7;
+    selection-color: #FFFFFF;
+    color: #E2E8F0;
+}
+
+/* Информационные бейджи (ADC Resolution и dwProperty) */
+#ReadonlyBadge {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #132036, stop:1 #0D1524);
+    border: 1px solid #233552;
+    border-radius: 5px;
+    padding: 4px 10px;
+    color: #38BDF8;
+    font-weight: bold;
     font-family: "Consolas", "JetBrains Mono", monospace;
 }
-QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus {
-    border: 1px solid #06B6D4;
+
+/* Чекбокс */
+QCheckBox {
+    background: transparent;
+    spacing: 8px;
+    color: #E2E8F0;
+    font-weight: bold;
 }
-QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled, QCheckBox:disabled {
-    background-color: #090D16;
-    border: 1px solid #1E293B;
+QCheckBox:disabled {
     color: #475569;
 }
+QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid #334155;
+    background-color: #090E1A;
+}
+QCheckBox::indicator:checked {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                stop:0 #06B6D4, stop:1 #0284C7);
+    border: 1px solid #38BDF8;
+}
+QCheckBox::indicator:disabled {
+    background-color: #080C14;
+    border: 1px solid #151E2E;
+}
+
+/* Таблица спектральных полос */
 QTableWidget {
-    background-color: #0F172A;
-    border: 1px solid #1E293B;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #0D1424, stop:1 #090E1A);
+    border: 1px solid #26354D;
+    border-radius: 6px;
     gridline-color: #1E293B;
     color: #F8FAFC;
     font-family: "Consolas", "JetBrains Mono", monospace;
+    selection-background-color: #1E3A5F;
+    selection-color: #38BDF8;
 }
 QHeaderView::section {
-    background-color: #1E293B;
-    color: #94A3B8;
-    padding: 4px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #1D293E, stop:1 #131C2E);
+    color: #38BDF8;
+    padding: 5px;
     border: none;
+    border-bottom: 1px solid #2A3D59;
     font-weight: bold;
 }
+
+/* Кнопки */
 QPushButton {
-    background-color: #1E293B;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #233047, stop:1 #172133);
     border: 1px solid #334155;
     border-radius: 6px;
     padding: 6px 12px;
     font-weight: bold;
+    color: #E2E8F0;
 }
-QPushButton:hover { background-color: #334155; }
+QPushButton:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #2E3F5C, stop:1 #1E2B42);
+    border-color: #475569;
+}
 QPushButton:disabled {
-    background-color: #0F172A;
-    border: 1px solid #1E293B;
+    background: #0D1320;
+    border: 1px solid #192234;
     color: #475569;
 }
-#BtnApply { border-color: #0284C7; color: #38BDF8; }
-#BtnStart { background-color: #059669; border: none; color: #FFFFFF; font-size: 14px; }
-#BtnStart:hover { background-color: #10B981; }
-#BtnStop  { background-color: #DC2626; border: none; color: #FFFFFF; font-size: 14px; }
-#BtnStop:hover  { background-color: #EF4444; }
-#StatTitle { color: #94A3B8; font-size: 11px; font-weight: bold; }
-#StatValue { color: #F8FAFC; font-size: 22px; font-weight: bold; font-family: "Consolas", "JetBrains Mono", monospace; }
+
+#BtnApply {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #0C2D48, stop:1 #103A5C);
+    border: 1px solid #0284C7;
+    color: #38BDF8;
+}
+#BtnApply:hover {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #0284C7, stop:1 #0369A1);
+    color: #FFFFFF;
+}
+
+#BtnStart {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                stop:0 #10B981, stop:1 #047857);
+    border: 1px solid #34D399;
+    color: #FFFFFF;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+#BtnStart:hover {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                stop:0 #34D399, stop:1 #059669);
+}
+
+#BtnStop {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                stop:0 #EF4444, stop:1 #B91C1C);
+    border: 1px solid #F87171;
+    color: #FFFFFF;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+#BtnStop:hover {
+background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+stop:0 #F87171, stop:1 #DC2626);
+}

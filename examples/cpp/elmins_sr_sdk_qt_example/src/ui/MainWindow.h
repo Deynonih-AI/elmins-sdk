@@ -15,16 +15,41 @@ class SignalScopeWidget : public QWidget {
 public:
     explicit SignalScopeWidget(QWidget* parent = nullptr);
     void setData(const QVector<uint32_t>& data, uint32_t maxAdc, int readouts = 1);
+
+public slots:
+    void fullZoom();
+
 protected:
     void paintEvent(QPaintEvent*) override;
+    void resizeEvent(QResizeEvent* e) override;
+    void wheelEvent(QWheelEvent* e) override;
+    void mousePressEvent(QMouseEvent* e) override;
     void mouseMoveEvent(QMouseEvent* e) override;
+    void mouseReleaseEvent(QMouseEvent* e) override;
+    void mouseDoubleClickEvent(QMouseEvent* e) override;
+
 private:
+    QRect plotRect() const;
+    void clampViewRange();
+
     QVector<uint32_t> m_data;
     uint32_t m_maxAdc = 65535;
     int m_readouts = 1;
-    QPoint m_cursor{-1, -1};
-};
 
+    // Normalized horizontal zoom range [0.0 .. 1.0]
+    double m_viewStart = 0.0;
+    double m_viewEnd   = 1.0;
+
+    QPoint m_cursor{-1, -1};
+    bool   m_isSelecting = false;
+    bool   m_isPanning   = false;
+    int    m_dragStartX  = 0;
+    int    m_dragCurrX   = 0;
+    double m_panStartViewStart = 0.0;
+    double m_panStartViewEnd   = 1.0;
+
+    QPushButton* m_btnFullZoom = nullptr;
+};
 
 class HistogramWidget : public QWidget {
     Q_OBJECT
@@ -41,7 +66,6 @@ private:
     bool m_hasData = false;
 };
 
-
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
@@ -50,6 +74,7 @@ public:
 private slots:
     void onRefreshDevices();
     void onDeviceSelected(int index);
+    void onResetCameraClicked();
     void onStartStopClicked();
     void onApplyParamsClicked();
     void onDeviceModeChanged(int index);
@@ -61,6 +86,7 @@ private slots:
 
 private:
     void setupUi();
+    void updateStartStopButton(bool running);
     void applyDeviceCapabilities(uint32_t props);
     void loadParamsToUi(const TCCDUSBExtendParams& p);
     void loadStripsToTable(const TCCDUSBExtendParams& p);
@@ -71,6 +97,7 @@ private:
 
     QComboBox*   m_cmbDevices = nullptr;
     QPushButton* m_btnRefresh = nullptr;
+    QPushButton* m_btnReset   = nullptr;
     QPushButton* m_btnStartStop = nullptr;
     QLabel*      m_lblStatus = nullptr;
 

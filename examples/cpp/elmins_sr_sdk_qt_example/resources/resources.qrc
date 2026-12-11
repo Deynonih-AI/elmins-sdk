@@ -2,5 +2,8 @@
     <qresource prefix="/">
         <file>styles/dark_telemetry.qss</file>
         <file>icons/app_icon.svg</file>
+        <file>icons/arrow_up.svg</file>
+        <file>icons/arrow_down.svg</file>
+        <file>icons/arrow_down_disabled.svg</file>
     </qresource>
 </RCC>

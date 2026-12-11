@@ -44,7 +44,6 @@ bool DeviceController::loadAndInitLibrary(const QString& libBaseName) {
         return false;
     }
 
-    // CCD_Init searches for all connected cameras and writes their count into m_deviceCount
     m_deviceCount = 0;
     if (!pCCD_Init(nullptr, nullptr, &m_deviceCount)) {
         emit statusChanged("CCD_Init returned FALSE", true);
@@ -59,7 +58,6 @@ QVector<DeviceInfo> DeviceController::scanConnectedDevices() {
     QVector<DeviceInfo> devices;
     if (!pCCD_Init) return devices;
 
-    // Re-run CCD_Init if Refresh was clicked while idle to update m_deviceCount
     if (!m_isRunning) {
         int32_t count = 0;
         if (pCCD_Init(nullptr, nullptr, &count)) {
@@ -106,11 +104,12 @@ bool DeviceController::applyParameters(TCCDUSBExtendParams& inOutParams) {
         return false;
     }
 
-    pCCD_GetExtendParameters(m_currentId, &m_activeParams);
+    // CCD_SetExtendParameters writes back the actual/clamped hardware values into m_activeParams
     inOutParams = m_activeParams;
     emit statusChanged("Parameters applied (CCD_SetExtendParameters OK)");
     return true;
 }
+
 
 bool DeviceController::applyStrips(const QVector<CcdRect>& strips, TCCDUSBExtendParams& outUpdatedParams) {
     if (m_currentId < 0) return false;
@@ -182,6 +181,30 @@ void DeviceController::stopAcquisition() {
     if (pCCD_DoneMeasuring) pCCD_DoneMeasuring(m_currentId);
 
     emit statusChanged("Acquisition stopped");
+}
+
+bool DeviceController::resetCamera() {
+    if (m_currentId < 0 || !pCCD_CameraReset) {
+        emit statusChanged("CameraReset unavailable (no active device)", true);
+        return false;
+    }
+
+    if (m_isRunning) {
+        m_pollTimer.stop();
+        m_isRunning = false;
+    }
+
+    bool ok = pCCD_CameraReset(m_currentId);
+    if (pCCD_DoneMeasuring) {
+        pCCD_DoneMeasuring(m_currentId);
+    }
+
+    if (ok) {
+        emit statusChanged(QString("Camera reset OK (CCD_CameraReset ID=%1)").arg(m_currentId));
+    } else {
+        emit statusChanged(QString("CCD_CameraReset failed (ID=%1)").arg(m_currentId), true);
+    }
+    return ok;
 }
 
 void DeviceController::onPollTimer() {
